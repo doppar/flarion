@@ -5,6 +5,7 @@ namespace Doppar\Flarion\Tests\Unit;
 use Doppar\Flarion\ApiAuthenticate;
 use Doppar\Flarion\FlarionLauncher;
 use Phaseolies\Application;
+use Phaseolies\Launchers\GhostableLauncher;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -63,12 +64,13 @@ class FlarionLauncherTest extends TestCase
         $this->assertIsArray($merged);
         $this->assertArrayHasKey('expiration', $merged);
         $this->assertArrayHasKey('token_prefix', $merged);
+        $this->assertSame([], $merged['stateful']);
+        $this->assertSame(['web'], $merged['session_actors']);
+        $this->assertSame('/flarion/csrf-cookie', $merged['csrf_cookie_uri']);
     }
 
-    public function test_ghosts_returns_api_authenticate()
+    public function test_the_launcher_is_not_deferred_so_its_route_is_always_registered()
     {
-        $launcher = new FlarionLauncher($this->app);
-
-        $this->assertSame([ApiAuthenticate::class], $launcher->ghosts());
+        $this->assertNotInstanceOf(GhostableLauncher::class, new FlarionLauncher($this->app));
     }
 }

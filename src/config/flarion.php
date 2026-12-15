@@ -78,4 +78,45 @@ return [
     */
 
     'default' => 'api',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Stateful Domains
+    |--------------------------------------------------------------------------
+    |
+    | Requests from these domains may authenticate with the session cookie
+    | once the EnsureFrontendRequestsAreStateful middleware is in your "api"
+    | group. The domain that serves the API is always included. Add the port
+    | when it is not the default one, and use "*" as a wildcard.
+    |
+    | Example: FLARION_STATEFUL_DOMAINS="localhost:5173,*.example.com"
+    |
+    */
+
+    'stateful' => array_filter(array_map('trim', explode(',', (string) env('FLARION_STATEFUL_DOMAINS', '')))),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Session Actors
+    |--------------------------------------------------------------------------
+    |
+    | The actors of config/auth.php whose session can authenticate a stateful
+    | request. They are tried in order and the first signed in user is used.
+    | Their model must also be listed in the token actors above.
+    |
+    */
+
+    'session_actors' => ['web'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | CSRF Cookie URI
+    |--------------------------------------------------------------------------
+    |
+    | A frontend calls this route before signing in to receive the XSRF-TOKEN
+    | cookie. Set it to null to leave the route out.
+    |
+    */
+
+    'csrf_cookie_uri' => '/flarion/csrf-cookie',
 ];

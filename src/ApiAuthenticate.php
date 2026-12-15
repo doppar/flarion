@@ -3,6 +3,9 @@
 namespace Doppar\Flarion;
 
 use Phaseolies\Support\Facades\Str;
+use Phaseolies\Session\Contracts\StatefulSession;
+use Phaseolies\Http\Request;
+use Phaseolies\Auth\Authable;
 use Doppar\Flarion\PersonalAccessToken;
 
 class ApiAuthenticate
@@ -22,7 +25,14 @@ class ApiAuthenticate
     protected $token;
 
     /**
-     * Determine if the request has a valid token.
+     * The request the user and token were resolved for.
+     *
+     * @var \Phaseolies\Http\Request|null
+     */
+    protected ?Request $request = null;
+
+    /**
+     * Determine if the request is authenticated.
      *
      * @return bool
      */
@@ -38,6 +48,8 @@ class ApiAuthenticate
      */
     public function user()
     {
+        $this->forgetPreviousRequest();
+
         if ($this->user !== null) {
             return $this->user;
         }
@@ -45,7 +57,7 @@ class ApiAuthenticate
         $token = $this->getTokenFromRequest();
 
         if (!$token) {
-            return null;
+            return $this->sessionUser();
         }
 
         $accessToken = PersonalAccessToken::findToken($token);
@@ -68,15 +80,62 @@ class ApiAuthenticate
     }
 
     /**
-     * Get the name of the actor the current token was issued for.
+     * Get the first-party user signed in through the session.
+     *
+     * @return \Phaseolies\Auth\Authable|null
+     */
+    protected function sessionUser()
+    {
+        $session = session();
+
+        if (!$session instanceof StatefulSession || !$session->isStateful()) {
+            return null;
+        }
+
+        foreach ((array) config('flarion.session_actors', ['web']) as $actor) {
+            $user = app('auth')->actor($actor)->sessionUser();
+
+            if (
+                $user instanceof Authable &&
+                method_exists($user, 'withSessionAccess') &&
+                Actors::forModel($user::class) !== null
+            ) {
+                return $user->withSessionAccess();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Forget the user of an earlier request served by the same process.
+     *
+     * @return void
+     */
+    protected function forgetPreviousRequest(): void
+    {
+        $request = app()->has('request') ? request() : null;
+
+        if ($this->request !== $request) {
+            $this->user = $this->token = null;
+            $this->request = $request;
+        }
+    }
+
+    /**
+     * Get the name of the actor the request is authenticated as.
      *
      * @return string|null
      */
     public function actor(): ?string
     {
-        $this->user();
+        $user = $this->user();
 
-        return $this->token?->actor;
+        if ($user === null) {
+            return null;
+        }
+
+        return $this->token !== null ? $this->token->actor : Actors::forModel($user::class);
     }
 
     /**
@@ -138,7 +197,7 @@ class ApiAuthenticate
     }
 
     /**
-     * Get the current access token being used by the user.
+     * Get the current access token, or null for a first-party session.
      *
      * @return \Doppar\Flarion\PersonalAccessToken|null
      */
