@@ -195,6 +195,16 @@ class PersonalAccessTokenTest extends DatabaseTestCase
         $this->assertNotNull($result->accessToken->expires_at);
     }
 
+    public function test_create_token_prefers_explicit_expiration_over_config()
+    {
+        Config::set('flarion.expiration', 525600);
+        $explicitExpiry = now()->addMinutes(5);
+
+        $result = (new PersonalAccessToken())->createToken($this->createUser(), 'api-key', ['*'], $explicitExpiry);
+
+        $this->assertSame($explicitExpiry->format('Y-m-d H:i:s'), (string) $result->accessToken->expires_at);
+    }
+
     public function test_find_token_returns_the_matching_token()
     {
         $user = $this->createUser();
