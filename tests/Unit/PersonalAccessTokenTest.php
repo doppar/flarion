@@ -134,7 +134,7 @@ class PersonalAccessTokenTest extends DatabaseTestCase
         $token = new PersonalAccessToken();
         $plain = $token->generateTokenString();
 
-        $this->assertStringStartsWith('flarion_', $plain);
+        $this->assertMatchesRegularExpression('/^flarion_[0-9a-f]{88}$/', $plain);
     }
 
     public function test_generate_token_string_is_unique_across_calls()
