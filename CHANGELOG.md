@@ -1,5 +1,14 @@
 # Release Notes
 
+## v4.3.0 - 2026-12-15
+
+### What's Changed
+
+* ci: test on PHP 8.6 by [@techmahedy](https://github.com/techmahedy) in https://github.com/doppar/flarion/pull/13
+* Add SPA authentication with session cookies and CSRF protection by [@techmahedy](https://github.com/techmahedy) in https://github.com/doppar/flarion/pull/14
+
+**Full Changelog**: https://github.com/doppar/flarion/compare/v4.2.0...v4.3.0
+
 ## v4.2.0 - 2026-10-10
 
 ### What's Changed
