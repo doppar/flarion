@@ -8,6 +8,8 @@ Flarion provides a lightweight API authentication system for the Doppar framewor
 
 Flarion allows each user of Doppar application to generate and manage multiple API tokens. These tokens are stateless and designed for use in mobile apps, third-party clients, or any frontend that communicates via a simple token-based API.
 
+Your own single page application can use the session cookie with CSRF protection instead of a token, on the same API routes. See [SPA Authentication](https://doppar.com/versions/4.x/doppar-flarion#spa-authentication).
+
 Each token can be assigned specific abilities, defining what the token is allowed to do within the system. This makes it easy to implement fine-grained access control across your API routes, without relying on cookies or session state — fully aligned with Doppar's stateless architecture.
 
 ## Contributing

@@ -44,7 +44,9 @@ class AuthenticateApi implements Middleware
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        if ($this->auth->token()->hasExpired()) {
+        $token = $this->auth->token();
+
+        if ($token?->hasExpired()) {
             return response()->json(['message' => 'Token expired.'], 401);
         }
 
@@ -52,7 +54,7 @@ class AuthenticateApi implements Middleware
             return response()->json(['message' => 'Unauthorized.'], 403);
         }
 
-        if ($ability && $this->auth->token()->cant($ability)) {
+        if ($ability && $token?->cant($ability)) {
             return response()->json(['message' => 'Unauthorized.'], 403);
         }
 

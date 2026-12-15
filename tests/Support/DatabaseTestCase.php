@@ -3,9 +3,12 @@
 namespace Doppar\Flarion\Tests\Support;
 
 use PDO;
+use Phaseolies\Auth\ActorManager;
 use Phaseolies\Config\Config;
 use Phaseolies\Database\Database;
 use Phaseolies\DI\Container;
+use Phaseolies\Session\Stores\ArrayStore;
+use Phaseolies\Support\Session;
 use Phaseolies\Support\StringService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -13,6 +16,8 @@ use ReflectionClass;
 abstract class DatabaseTestCase extends TestCase
 {
     protected PDO $pdo;
+
+    protected Session $session;
 
     protected function setUp(): void
     {
@@ -25,13 +30,24 @@ abstract class DatabaseTestCase extends TestCase
         $container = new MockContainer();
         Container::setInstance($container);
         $container->singleton('str', StringService::class);
+        $container->instance('session', $this->session = new Session(new ArrayStore(), ['lottery' => [0, 100]]));
+        $container->singleton('auth', ActorManager::class);
 
         Config::set('database.default', 'default');
         Config::set('app.key', 'base64:7n/+NIB4i3LQ6+ZbrclxuwyEqG5Uprufs90NJGL2pls=');
         Config::set('flarion.expiration', null);
         Config::set('flarion.token_prefix', '');
         Config::set('flarion.default', 'api');
+        Config::set('flarion.token_sources', null);
         Config::set('flarion.token_sources', ['header']);
+        Config::set('flarion.session_actors', null);
+        Config::set('flarion.session_actors', ['web']);
+        Config::set('auth.default', 'web');
+        Config::set('auth.actors', [
+            'web' => ['model' => User::class, 'session_key' => 'user'],
+            'admin' => ['model' => Admin::class, 'session_key' => 'admin'],
+        ]);
+        Config::set('flarion.actors', null);
         Config::set('flarion.actors', [
             'api' => ['model' => User::class],
             'admin' => ['model' => Admin::class],

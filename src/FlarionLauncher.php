@@ -2,11 +2,10 @@
 
 namespace Doppar\Flarion;
 
-use Phaseolies\Launchers\GhostableLauncher;
 use Phaseolies\Launchers\ServiceLauncher;
 use Doppar\Flarion\ApiAuthenticate;
 
-class FlarionLauncher extends ServiceLauncher implements GhostableLauncher
+class FlarionLauncher extends ServiceLauncher
 {
     /**
      * Register any application services.
@@ -30,7 +29,11 @@ class FlarionLauncher extends ServiceLauncher implements GhostableLauncher
      */
     public function launch()
     {
-        $this->loadMigrations(__DIR__ . '/database/migrations');
+        $this->loadRoutes(__DIR__ . '/routes/flarion.php');
+
+        if ($this->app->runningInConsole()) {
+            $this->loadMigrations(__DIR__ . '/database/migrations');
+        }
 
         $this->publishes([
             __DIR__ . '/database/migrations' => schema_path('migrations'),
@@ -39,17 +42,5 @@ class FlarionLauncher extends ServiceLauncher implements GhostableLauncher
         $this->publishes([
             __DIR__ . '/config/flarion.php' => config_path('flarion.php'),
         ], 'config');
-    }
-
-    /**
-     * Get the services that should ghost-load this provider.
-     *
-     * @return array<int, string>
-     */
-    public function ghosts(): array
-    {
-        return [
-            ApiAuthenticate::class,
-        ];
     }
 }

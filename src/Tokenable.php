@@ -13,6 +13,13 @@ trait Tokenable
     protected $accessToken;
 
     /**
+     * Whether the user is authenticated by a first-party session.
+     *
+     * @var bool
+     */
+    protected bool $sessionAccess = false;
+
+    /**
      * Get the access tokens that belong to the user.
      */
     public function tokens()
@@ -86,14 +93,14 @@ trait Tokenable
     }
 
     /**
-     * Determine if the current API token has a given scope.
+     * Determine if the current API token has a given scope. A first-party session has every scope.
      *
      * @param string $ability
      * @return bool
      */
     public function tokenCan(string $ability): bool
     {
-        return $this->accessToken->can($ability);
+        return $this->accessToken?->can($ability) ?? $this->sessionAccess;
     }
 
     /**
@@ -105,6 +112,20 @@ trait Tokenable
     public function withAccessToken(PersonalAccessToken $accessToken): self
     {
         $this->accessToken = $accessToken;
+        $this->sessionAccess = false;
+
+        return $this;
+    }
+
+    /**
+     * Mark the user as authenticated by a first-party session.
+     *
+     * @return self
+     */
+    public function withSessionAccess(): self
+    {
+        $this->accessToken = null;
+        $this->sessionAccess = true;
 
         return $this;
     }
