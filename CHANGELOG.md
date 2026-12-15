@@ -1,5 +1,14 @@
 # Release Notes
 
+## v4.3.1 - 2026-12-15
+
+### What's Changed
+
+* Fix authentication when a token prefix is configured by [@techmahedy](https://github.com/techmahedy) in https://github.com/doppar/flarion/pull/15
+* Keep a token's own expiration when a global expiration is set by [@techmahedy](https://github.com/techmahedy) in https://github.com/doppar/flarion/pull/16
+
+**Full Changelog**: https://github.com/doppar/flarion/compare/v4.3.0...v4.3.1
+
 ## v4.3.0 - 2026-12-15
 
 ### What's Changed
