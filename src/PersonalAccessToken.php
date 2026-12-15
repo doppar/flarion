@@ -129,12 +129,9 @@ class PersonalAccessToken extends Model
      */
     public function generateTokenString(): string
     {
-        return sprintf(
-            '%s%s%s',
-            config('flarion.token_prefix', ''),
-            $token = config('flarion.token_prefix', '') . bin2hex(random_bytes(40)),
-            hash('crc32b', (string) $token)
-        );
+        $token = config('flarion.token_prefix', '') . bin2hex(random_bytes(40));
+
+        return $token . hash('crc32b', $token);
     }
 
     /**

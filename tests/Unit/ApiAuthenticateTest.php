@@ -135,30 +135,28 @@ class ApiAuthenticateTest extends DatabaseTestCase
         $this->assertNotNull($refreshed->last_used_at);
     }
 
-    /**
-     * KNOWN BUG (documented, not fixed here — out of scope for a test-only
-     * change): the raw token is never persisted, only its lookup_hash, so a
-     * token loaded back via findToken() always has $accessToken->token ===
-     * null. The moment flarion.token_prefix is configured, isValidAccessToken()
-     * calls Str::startsWith(null, $prefix), which throws — every request
-     * with an otherwise-valid token crashes with a TypeError instead of
-     * authenticating. This test documents the current (broken) behavior.
-     */
-    public function test_check_throws_when_a_token_prefix_is_configured()
+    public function test_a_token_with_the_configured_prefix_authenticates()
     {
         Config::set('flarion.token_prefix', 'flarion_');
 
         $user = $this->createUser();
-        $result = (new PersonalAccessToken())->createToken($user, 'api-key');
+        $auth = new InjectableApiAuthenticate();
+        $auth->injectToken((new PersonalAccessToken())->createToken($user, 'api-key')->plainTextToken);
 
-        $this->assertNull($result->accessToken->token);
+        $this->assertEquals($user->id, $auth->user()->id);
+    }
+
+    public function test_a_token_issued_before_the_prefix_changed_keeps_working()
+    {
+        $user = $this->createUser();
+        $token = (new PersonalAccessToken())->createToken($user, 'api-key')->plainTextToken;
+
+        Config::set('flarion.token_prefix', 'flarion_');
 
         $auth = new InjectableApiAuthenticate();
-        $auth->injectToken($result->plainTextToken);
+        $auth->injectToken($token);
 
-        $this->expectException(\TypeError::class);
-
-        $auth->check();
+        $this->assertEquals($user->id, $auth->user()->id);
     }
 
     public function test_get_token_from_request_uses_the_bearer_token()

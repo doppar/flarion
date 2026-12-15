@@ -2,7 +2,6 @@
 
 namespace Doppar\Flarion;
 
-use Phaseolies\Support\Facades\Str;
 use Phaseolies\Session\Contracts\StatefulSession;
 use Phaseolies\Http\Request;
 use Phaseolies\Auth\Authable;
@@ -183,17 +182,7 @@ class ApiAuthenticate
             return false;
         }
 
-        if (!Actors::has((string) $accessToken->actor)) {
-            return false;
-        }
-
-        $tokenPrefix = config('flarion.token_prefix', '');
-
-        if ($tokenPrefix && !Str::startsWith($accessToken->token, $tokenPrefix)) {
-            return false;
-        }
-
-        return true;
+        return Actors::has((string) $accessToken->actor);
     }
 
     /**
