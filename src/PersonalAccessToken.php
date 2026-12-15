@@ -104,7 +104,7 @@ class PersonalAccessToken extends Model
 
         $lookupHash = hash_hmac('sha256', $token, config('app.key'));
 
-        $expiresAt = $expiration ? now()->addMinutes($expiration) : $expiresAt;
+        $expiresAt ??= $expiration ? now()->addMinutes($expiration) : null;
 
         if ($expiresAt instanceof DateTimeInterface) {
             $expiresAt = $expiresAt->format('Y-m-d H:i:s');
