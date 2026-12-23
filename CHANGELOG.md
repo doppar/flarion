@@ -1,5 +1,13 @@
 # Release Notes
 
+## v4.3.2 - 2026-12-23
+
+### What's Changed
+
+* Register the launcher for package discovery by [@techmahedy](https://github.com/techmahedy) in https://github.com/doppar/flarion/pull/17
+
+**Full Changelog**: https://github.com/doppar/flarion/compare/v4.3.1...v4.3.2
+
 ## v4.3.1 - 2026-12-15
 
 ### What's Changed
